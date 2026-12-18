@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Majestic Admins Team | Server Boston</title>
+    <style>
+        :root {
+            --bg: #0c0d12;
+            --card: #151720;
+            --input: #1e212d;
+            --accent: #e91e63;
+            --accent-hover: #ff2a70;
+            --glow: rgba(233, 30, 99, 0.25);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border: #272b3b;
+            --ok: #10b981;
+            --warn: #f59e0b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; }
+        header {
+            background: rgba(21, 23, 32, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 4%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .logo {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--accent), #9c27b0);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.2rem;
+            box-shadow: 0 0 15px var(--glow);
+        }
+        .brand h1 { font-size: 1.1rem; text-transform: uppercase; }
+        .brand span { font-size: 0.75rem; color: var(--accent); font-weight: 700; }
+        .top-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .sync-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--input);
+            padding: 6px 14px;
+            border-radius: 99px;
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+        }
+        .dot { width: 8px; height: 8px; background: var(--ok); border-radius: 50%; box-shadow: 0 0 8px var(--ok); }
+        .auth-btn {
+            background: var(--input);
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 6px 14px;
+            border-radius: 99px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .auth-btn:hover { background: var(--accent); }
+        .tabs { display: flex; justify-content: center; gap: 0.5rem; padding: 1.2rem 4% 0.5rem; flex-wrap: wrap; }
+        .tab {
+            background: var(--card); border: 1px solid var(--border); color: var(--muted);
+            padding: 0.65rem 1.1rem; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.2s;
+        }
+        .tab:hover { border-color: var(--accent); color: #fff; }
+        .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--glow); }
+        main { max-width: 1240px; margin: 0 auto; padding: 1.2rem 4% 4rem; }
+        .sec { display: none; animation: fade 0.2s ease; }
+        .sec.active { display: block; }
+        @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; flex-wrap: wrap; gap: 1rem; }
+        .sec-head h2 { font-size: 1.35rem; border-left: 4px solid var(--accent); padding-left: 12px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.2rem; }
+        .bind { display: flex; flex-direction: column; justify-content: space-between; gap: 0.8rem; cursor: pointer; }
+        .bind:hover { border-color: var(--accent); }
+        .tag { font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--accent); background: rgba(233, 30, 99, 0.12); padding: 3px 8px; border-radius: 6px; display: inline-block; }
+        .bind-txt { font-size: 0.92rem; background: var(--input); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); line-height: 1.45; }
+        .rule { background: var(--input); padding: 0.85rem 1rem; border-radius: 8px; border-left: 3px solid var(--accent); margin-bottom: 0.6rem; font-size: 0.92rem; line-height: 1.5; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .rule.warn { border-left-color: var(--warn); }
+        .r-code { color: var(--accent); font-weight: 700; margin-right: 6px; }
+        .r-punish { display: inline-block; margin-top: 4px; font-size: 0.8rem; color: var(--warn); background: rgba(245, 158, 11, 0.1); padding: 2px 8px; border-radius: 4px; }
+        .del-btn { background: rgba(233, 30, 99, 0.15); border: 1px solid var(--accent); color: var(--accent); padding: 3px 8px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: bold; }
+        .del-btn:hover { background: var(--accent); color: #fff; }
+        .admin-only { display: none; }
+        .owner-only { display: none; }
+        input, select { background: var(--input); border: 1px solid var(--border); color: var(--text); padding: 0.7rem 1rem; border-radius: 8px; font-size: 0.92rem; outline: none; }
+        input:focus, select:focus { border-color: var(--accent); }
+        .btn { background: var(--accent); color: #fff; border: none; padding: 0.7rem 1.3rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .btn:hover { background: var(--accent-hover); }
+        .pill { background: var(--input); border: 1px solid var(--border); color: var(--text); padding: 0.4rem 0.8rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+        .pill.active, .pill:hover { border-color: var(--accent); background: rgba(233, 30, 99, 0.2); }
+        .res-box { background: #12141d; border: 1px solid var(--accent); border-radius: 12px; padding: 1.5rem; margin-top: 1.25rem; text-align: center; }
+        .res-min { font-size: 2.5rem; font-weight: 800; color: var(--accent); margin: 0.25rem 0; }
+        .cmd-box { display: inline-flex; align-items: center; gap: 10px; background: var(--bg); padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid var(--border); font-family: monospace; cursor: pointer; margin-top: 0.75rem; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
+        .modal.show { display: flex; }
+        .modal-card { background: var(--card); border: 1px solid var(--accent); border-radius: 16px; padding: 1.5rem; width: 100%; max-width: 400px; }
+        .toast { position: fixed; bottom: 24px; right: 24px; background: var(--ok); color: #fff; padding: 0.8rem 1.4rem; border-radius: 10px; font-weight: 600; transform: translateY(100px); opacity: 0; transition: 0.3s; z-index: 999; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div class="logo">M</div>
+            <div>
+                <h1>Majestic Admins Team</h1>
+                <span>SERVER BOSTON • ОБЛАЧНАЯ БАЗА ПРАВИЛ</span>
+            </div>
+        </div>
+        <div class="top-controls">
+            <div class="sync-box">
+                <div class="dot" id="syncDot"></div>
+                <span id="syncStatus">Облако: Актуально</span>
+            </div>
+            <button class="auth-btn" id="loginOpenBtn" onclick="openLogin()">🔑 Вход для админов</button>
+            <button class="auth-btn" id="logoutBtn" style="display:none; border-color: var(--muted);" onclick="doLogout()">🚪 Выйти (<span id="userEmailSpan"></span>)</button>
+        </div>
+    </header>
+
+    <div class="tabs">
+        <button class="tab active" onclick="openTab('helpers', this)">🎧 Хелперы</button>
+        <button class="tab" onclick="openTab('adminReg', this)">🛡️ Регламент Адм.</button>
+        <button class="tab" onclick="openTab('opp', this)">📘 ОПП</button>
+        <button class="tab" onclick="openTab('pgo', this)">🚓 ПГО</button>
+        <button class="tab" onclick="openTab('pko', this)">🔫 ПКО</button>
+        <button class="tab" onclick="openTab('poip', this)">💰 ПОиП</button>
+        <button class="tab" onclick="openTab('calc', this)">⚖️ Амнистия</button>
+        <button class="tab owner-only" id="accessTabBtn" onclick="openTab('access', this)">👑 Доступы</button>
+    </div>
+
+    <main>
+        <div class="card" style="display: flex; gap: 10px; align-items: center; margin-bottom: 1.5rem;">
+            <span>🔍</span>
+            <input type="text" id="gSearch" placeholder="Мгновенный поиск по всем правилам (DM, ПГ, выкуп, варн, 48 часов...)" style="width: 100%; border: none; background: transparent;" oninput="globalSearch()">
+            <button class="pill" id="clearBtn" style="display: none;" onclick="resetSearch()">✕ Сброс</button>
+        </div>
+
+        <section id="searchSec" class="sec">
+            <div class="sec-head"><h2>Результаты поиска по всем разделам</h2></div>
+            <div id="searchOut"></div>
+        </section>
+
+        <section id="helpers" class="sec active">
+            <div class="sec-head">
+                <h2>Шаблоны ответов в репорт (Хелперы)</h2>
+                <span style="color: var(--muted); font-size: 0.88rem;">Кликните по карточке, чтобы скопировать</span>
+            </div>
+            <div class="grid-2" id="bindsBox"></div>
+            <div class="card admin-only" style="margin-top: 1.5rem; border-style: dashed;">
+                <h3 style="margin-bottom: 0.8rem; font-size: 1rem;">➕ Добавить новый шаблон ответа (для всех)</h3>
+                <div style="display: flex; gap: 0.7rem; flex-wrap: wrap;">
+                    <input type="text" id="bTitle" placeholder="Название ситуации" style="flex: 1; min-width: 200px;">
+                    <input type="text" id="bText" placeholder="Текст ответа игроку..." style="flex: 2; min-width: 260px;">
+                    <button class="btn" onclick="addBind()">Добавить</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="adminReg" class="sec">
+            <div class="sec-head"><h2>Регламент Администрации (Server Boston)</h2></div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3 style="color: var(--accent); margin-bottom: 1rem;">Общий регламент</h3>
+                    <div id="admGenList"></div>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--warn); margin-bottom: 1rem;">Регламент по репорт-жалобам</h3>
+                    <div id="admRepList"></div>
+                </div>
+            </div>
+            <div class="card admin-only" style="margin-top: 1rem; border-style: dashed;">
+                <h3 style="margin-bottom: 0.8rem; font-size: 1rem;">➕ Дополнить регламент администратора</h3>
+                <div style="display: flex; gap: 0.7rem; flex-wrap: wrap;">
+                    <select id="admCat">
+                        <option value="gen">Общий регламент</option>
+                        <option value="rep">Репорт-жалобы</option>
+                    </select>
+                    <input type="text" id="admTxt" placeholder="Текст нового пункта..." style="flex: 1; min-width: 250px;">
+                    <button class="btn" onclick="addAdmRule()">Добавить</button>
+                </div>
+            </div>
+        </section>
+        <section id="opp" class="sec">
+            <div class="sec-head"><h2>Основные правила проекта (ОПП)</h2><a href="https://majestic-rp.ru" target="_blank" class="pill">Форум Majestic ↗</a></div>
+            <div class="card" id="oppBox"></div>
+        </section>
+
+        <section id="pgo" class="sec">
+            <div class="sec-head"><h2>Правила государственных организаций (ПГО)</h2><a href="https://majestic-rp.ru" target="_blank" class="pill">Форум Majestic ↗</a></div>
+            <div class="card" id="pgoBox"></div>
+        </section>
+
+        <section id="pko" class="sec">
+            <div class="sec-head"><h2>Правила криминальных организаций (ПКО)</h2><a href="https://majestic-rp.ru" target="_blank" class="pill">Форум Majestic ↗</a></div>
+            <div class="card" id="pkoBox"></div>
+        </section>
+
+        <section id="poip" class="sec">
+            <div class="sec-head"><h2>Правила похищений и ограблений (ПОиП)</h2><a href="https://majestic-rp.ru" target="_blank" class="pill">Форум Majestic ↗</a></div>
+            <div class="card" id="poipBox"></div>
+        </section>
+
+        <div class="card admin-only" id="projAddBox" style="display:none; border-style: dashed; margin-top: 1rem;">
+            <h3 style="margin-bottom: 0.8rem; font-size: 1rem;">➕ Добавить пункт в правила проекта</h3>
+            <div style="display: flex; gap: 0.7rem; flex-wrap: wrap;">
+                <select id="pCat">
+                    <option value="opp">ОПП</option>
+                    <option value="pgo">ПГО</option>
+                    <option value="pko">ПКО</option>
+                    <option value="poip">ПОиП</option>
+                </select>
+                <input type="text" id="pCode" placeholder="Пункт (напр. 1.2 ПГО)" style="width: 160px;">
+                <input type="text" id="pText" placeholder="Описание правила..." style="flex: 2; min-width: 220px;">
+                <input type="text" id="pPunish" placeholder="Наказание (напр. Demorgan 60 мин)" style="flex: 1; min-width: 180px;">
+                <button class="btn" onclick="addProjRule()">Добавить</button>
+            </div>
+        </div>
+
+        <section id="calc" class="sec">
+            <div class="sec-head"><h2>Умный калькулятор амнистии</h2></div>
+            <div class="card" style="max-width: 700px; margin: 0 auto;">
+                <label style="color: var(--muted); font-size: 0.9rem;">1. Изначальный срок деморгана (мин):</label>
+                <input type="number" id="baseMin" value="90" style="width: 100%; margin: 0.4rem 0; font-weight: bold;" oninput="calcAmnesty()">
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem;">
+                    <span class="pill" onclick="setBase(30)">30 мин</span>
+                    <span class="pill" onclick="setBase(60)">60 мин</span>
+                    <span class="pill" onclick="setBase(90)">90 мин</span>
+                    <span class="pill" onclick="setBase(100)">100 мин</span>
+                    <span class="pill" onclick="setBase(120)">120 мин</span>
+                </div>
+                <label style="color: var(--muted); font-size: 0.9rem;">2. Уже отсидел (мин):</label>
+                <input type="number" id="servedMin" value="10" style="width: 100%; margin: 0.4rem 0; font-weight: bold;" oninput="calcAmnesty()">
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem;">
+                    <span class="pill" onclick="setServed(0)">0 мин</span>
+                    <span class="pill" onclick="addServed(5)">+5 мин</span>
+                    <span class="pill" onclick="addServed(10)">+10 мин</span>
+                    <span class="pill" onclick="addServed(15)">+15 мин</span>
+                </div>
+                <label style="color: var(--muted); font-size: 0.9rem;">3. Коэффициент сокращения:</label>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.4rem;" id="ratioBox">
+                    <span class="pill active" onclick="setRatio(3, this)">Минус 1/3 (Стандарт)</span>
+                    <span class="pill" onclick="setRatio(2, this)">Минус 1/2 (Половина)</span>
+                </div>
+                <div class="res-box">
+                    <div style="font-size: 0.85rem; color: var(--muted);">ИТОГОВЫЙ СРОК ДЛЯ ПЕРЕВЫДАЧИ:</div>
+                    <div class="res-min" id="finalMin">50 мин</div>
+                    <div style="font-size: 0.88rem; color: var(--muted);" id="formulaTxt">90 - 30 = 60 → минус 10 отсиженных = 50 мин</div>
+                    <div class="cmd-box" onclick="copyTxt(document.getElementById('ajailCmd').textContent)">
+                        <span id="ajailCmd">/ajail [ID] 50 Амнистия</span>
+                        <span style="color: var(--accent);">📋 Копировать</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="access" class="sec">
+            <div class="sec-head"><h2>👑 Управление правами редакторов</h2></div>
+            <div class="card">
+                <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem;">
+                    1. Создай пользователю логин и пароль в Firebase (Аутентификация → Добавить пользователя).<br>
+                    2. Впиши его Email ниже, чтобы разрешить редактирование сайта:
+                </p>
+                <div style="display: flex; gap: 0.7rem; flex-wrap: wrap; margin-bottom: 1.2rem;">
+                    <input type="email" id="newEditorEmail" placeholder="Email администратора..." style="flex: 1; min-width: 240px;">
+                    <button class="btn" onclick="addEditor()">Выдать доступ</button>
+                </div>
+                <div id="editorsList"></div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal" id="loginModal">
+        <div class="modal-card">
+            <h3 style="margin-bottom: 1rem;">🔑 Вход для администрации</h3>
+            <input type="email" id="loginEmail" placeholder="Email" style="width: 100%; margin-bottom: 0.75rem;">
+            <input type="password" id="loginPass" placeholder="Пароль" style="width: 100%; margin-bottom: 1rem;">
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                <button class="pill" onclick="closeLogin()">Отмена</button>
+                <button class="btn" onclick="doLogin()">Войти</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Готово!</div>
+        <script>
+        (function() {
+            const url = [104,116,116,112,115,58,47,47,119,119,119,46,103,115,116,97,116,105,99,46,99,111,109,47,102,105,114,101,98,97,115,101,106,115,47,49,48,46,49,50,46,50,47]
+                .map(c => String.fromCharCode(c)).join('');
+            ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"].forEach(file => {
+                document.write('<scr' + 'ipt src="' + url + file + '"></scr' + 'ipt>');
+            });
+        })();
+    </script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCHCT_taG6TYKKJUl4AySfzSoEiVowi5gw",
+            authDomain: "admhelper-a5a1a." + "firebaseapp.com",
+            projectId: "admhelper-a5a1a",
+            storageBucket: "admhelper-a5a1a." + "firebasestorage.app",
+            messagingSenderId: "241024815508",
+            appId: "1:241024815508:web:c798885fb8b951c1e6ff81",
+            measurementId: "G-KG9CZG4XP7"
+        };
+        const OWNER_EMAIL = "germankeda902@gmail.com";
+        let auth = null, db = null, docRef = null;
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+            auth = firebase.auth();
+            db = firebase.firestore();
+            docRef = db.collection("boston").doc("mainData");
+        } catch (e) {
+            console.warn("Локальный режим без облака:", e);
+        }
+
+        let state = {
+            editors: [OWNER_EMAIL],
+            binds: [
+                { title: "1. Начало репорта (Обязательное приветствие)", text: "Здравствуйте!" },
+                { title: "2. Уточнение во время репорта (Если нужна ещё помощь)", text: "Подскажите, пожалуйста, остались ли у вас дополнительные вопросы касательно игрового процесса?" },
+                { title: "3. Завершение репорта (Если помогли игроку)", text: "Могу ли я закрыть обращение?" },
+                { title: "4. Игрок не отвечает более 1 минуты", text: "Поскольку ответ не поступал в течение длительного времени, я вынужден закрыть данное обращение. Если у вас остались нерешенные вопросы или жалобы, вы всегда можете создать новое обращение." }
+            ],
+            admGen: [
+                "Иметь имущество можно, ключи передавать от склада можно — всё на совести администратора.",
+                "Обмен имуществом по согласию.",
+                "Продавать на маркете нельзя, покупать можно.",
+                "Лотереи запрещены.",
+                "Кататься с игроками в chide нельзя.",
+                "Арена запрещена.",
+                "Казино запрещено, в chide можно прокрутить колесо.",
+                "В течение 2 часов после нарушения можно подать в репорт-тикет, если прошло более 2 часов — на форум.",
+                "Удалять доказательства по жалобе нельзя минимум 48 часов (на форум — 48 часов).",
+                "Ответить игроку в личные сообщения необходимо в течение суток.",
+                "Амнистию выдаёт только тот администратор, который выдал наказание.",
+                "ДМ со срывом РП не амнистируется.",
+                "Если ошибочный warn/ban повлек увольнение из фракции — администратор обязан восстановить игрока.",
+                "Если игрок поднимает (лутает) оружие — это повод для убийства.",
+                "Если игрок говорит «лох» — это не повод для убийства (не грубое оскорбление).",
+                "Стрельба в ЗЗ: 1) Не видел полной ситуации — не выдаю; 2) Выдам тому, кто первый начал, если видел ситуацию.",
+                "Лидеру можно выдать мут/деморган, но бан и варн нельзя — передать ГС.",
+                "Подселить игрока в дом можно. Запрещено оскорбление семьи / родителей."
+            ],
+            admRep: [
+                "1. Рассматриваются ситуации с быстрым вердиктом без долгих разбирательств (DM, DB, NRD, уход от РП, оскорбления).",
+                "2. Весь регламент правил подачи жалоб с форума работает и на репорт-жалобы.",
+                "3. Если с момента нарушения прошло более 2 часов — перенаправлять на форум.",
+                "4. При просадке (~7+ репортов) жалобу всё равно брать в работу, предупредив игрока о нагрузке на сервере.",
+                "5. Максимальная длительность видео в репорт-жалобе — 1 минута (отклонение в пару секунд не критично).",
+                "6. Если игрок просит доказательства своего нарушения по репорт-жалобе — вы обязаны их предоставить.",
+                "7. За удаление видео-доказательств в течение 48 часов автор получает бан 2 дня, а с наказанного снимается наказание.",
+                "8. Видео должно полностью раскрывать нарушение и суть обращения.",
+                "9. Скриншоты не принимаются, только видео. Исключение: ООС оскорбление, ООС in IC, Флуд.",
+                "10. Одно обращение — один репорт-тикет. При злоупотреблении несколькими видео с разных ситуаций — просить создать новый тикет."
+            ],
+            opp: [
+                { code: "DM (Deathmatch)", text: "Нанесение урона или убийство игрока без веской IC причины.", punish: "Demorgan 100 мин / GunBan / Ban 2-5 дней" },
+                { code: "DB (DriveBy)", text: "Целенаправленный наезд или таран транспортом игроков.", punish: "Demorgan 30-90 мин" },
+                { code: "PG (Powergaming)", text: "Преувеличение физических возможностей персонажа (1 против 3+ вооруженных и т.д.).", punish: "Demorgan 35-90 мин" },
+                { code: "NRD (nonRP Drive)", text: "Вождение транспорта в невозможных для него условиях (езда по горам на спорткаре, езда без колес).", punish: "Demorgan 15-60 мин" },
+                { code: "Уход от РП", text: "Выход из игры, уход в воду/ЗЗ/интерьер во время погони или РП-ситуации.", punish: "HardBan / Ban 4-5 дней" }
+            ],
+            pgo: [
+                { code: "1.1 ПГО", text: "Сотрудникам гос. структур запрещено вести криминальную деятельность и сотрудничать с краймом (без одобренной РП-биографии Bad Cop).", punish: "Warn / Ban" },
+                { code: "1.11 ПГО", text: "Запрещено игнорировать процессуальные действия: не зачитана Миранда, не вызван адвокат/начальство по запросу.", punish: "Demorgan 60-90 мин / Warn" },
+                { code: "1.18 ПГО", text: "Запрещено изымать лицензии, оружие или нелегал без веской IC причины и отыгровок.", punish: "Demorgan 90 мин / Warn" }
+            ],
+            pko: [
+                { code: "1.1 ПКО", text: "Все криминальные действия (ограбления, похищения, стрельба) совершаются строго в одежде цвета своей фракции/семьи и в маске.", punish: "Demorgan 35-60 мин" },
+                { code: "2.1 ПКО", text: "Запрещено провоцировать и открывать огонь на титульном районе (респе) вражеской банды/мафии (SK).", punish: "Warn / Ban 3-7 дней" }
+            ],
+            poip: [
+                { code: "1.2 ПОиП", text: "Грабителей/похитителей должно быть минимум в 2 раза больше, чем жертв.", punish: "Demorgan 60-90 мин" },
+                { code: "1.6 ПОиП", text: "Запрещено грабить и похищать игроков в Зеленых Зонах (ЗЗ), а также рабочих (дальнобойщиков, инкассаторов, таксистов на смене).", punish: "Demorgan 90 мин / Warn" },
+                { code: "Выкуп за заложника", text: "Максимальный выкуп за обычного гражданина — до 15.000$ / 1 эпинефрин; за лидера/зама гос. фракции — согласно таблице выкупов.", punish: "Demorgan 90 мин / Устный выговор лидеру" }
+            ]
+        };
+        let currentUser = null;
+        const canEdit = () => currentUser && (currentUser.email === OWNER_EMAIL || state.editors.includes(currentUser.email));
+
+        async function saveCloud() {
+            if (!canEdit()) return toast('Нет прав на редактирование!', true);
+            if (!docRef) return toast('Нет подключения к базе Firebase!', true);
+            await docRef.set(state);
+            toast('Сохранено в облаке для всех!');
+        }
+
+        if (docRef) {
+            docRef.onSnapshot((snap) => {
+                if (snap.exists) {
+                    state = { ...state, ...snap.data() };
+                } else if (currentUser && currentUser.email === OWNER_EMAIL) {
+                    docRef.set(state);
+                }
+                renderAll();
+                updateUIByRole();
+            }, (err) => console.warn("Ошибка чтения облака:", err));
+        }
+
+        if (auth) {
+            auth.onAuthStateChanged((user) => {
+                currentUser = user;
+                updateUIByRole();
+                renderAll();
+            });
+        }
+
+        function updateUIByRole() {
+            const isEditor = canEdit();
+            const isOwner = currentUser && currentUser.email === OWNER_EMAIL;
+
+            document.getElementById('loginOpenBtn').style.display = currentUser ? 'none' : 'inline-block';
+            document.getElementById('logoutBtn').style.display = currentUser ? 'inline-block' : 'none';
+            if (currentUser) document.getElementById('userEmailSpan').textContent = currentUser.email;
+
+            document.querySelectorAll('.admin-only').forEach(el => el.style.display = isEditor ? 'block' : 'none');
+            document.querySelectorAll('.owner-only').forEach(el => el.style.display = isOwner ? 'inline-block' : 'none');
+        }
+
+        function renderAll() {
+            const ed = canEdit();
+            document.getElementById('bindsBox').innerHTML = state.binds.map((b, i) => `
+                <div class="card bind" onclick="copyTxt('${b.text.replace(/'/g, "\\'")}')">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                            <span class="tag">Шаблон #${i + 1}</span>
+                            ${ed ? `<button class="del-btn" onclick="event.stopPropagation(); delItem('binds', ${i})">✕</button>` : ''}
+                        </div>
+                        <h4 style="margin-bottom:0.5rem;">${b.title}</h4>
+                        <div class="bind-txt">${b.text}</div>
+                    </div>
+                    <div style="font-size:0.8rem; color:var(--accent); font-weight:600; text-align:right;">📋 Копировать</div>
+                </div>`).join('');
+
+            document.getElementById('admGenList').innerHTML = state.admGen.map((r, i) => `
+                <div class="rule"><span>${r}</span>${ed ? `<button class="del-btn" onclick="delItem('admGen', ${i})">✕</button>` : ''}</div>`).join('');
+
+            document.getElementById('admRepList').innerHTML = state.admRep.map((r, i) => `
+                <div class="rule warn"><span>${r}</span>${ed ? `<button class="del-btn" onclick="delItem('admRep', ${i})">✕</button>` : ''}</div>`).join('');
+
+            ['opp', 'pgo', 'pko', 'poip'].forEach(cat => {
+                document.getElementById(cat + 'Box').innerHTML = (state[cat] || []).map((r, i) => `
+                    <div class="rule">
+                        <div><span class="r-code">${r.code}:</span>${r.text}<br><span class="r-punish">Наказание: ${r.punish}</span></div>
+                        ${ed ? `<button class="del-btn" onclick="delItem('${cat}', ${i})">✕</button>` : ''}
+                    </div>`).join('');
+            });
+
+            if (currentUser && currentUser.email === OWNER_EMAIL) {
+                document.getElementById('editorsList').innerHTML = state.editors.map((em, i) => `
+                    <div class="rule"><span>${em} ${em === OWNER_EMAIL ? '<b>(Владелец)</b>' : ''}</span>
+                    ${em !== OWNER_EMAIL ? `<button class="del-btn" onclick="delItem('editors', ${i})">Забрать доступ</button>` : ''}</div>`).join('');
+            }
+        }
+        async function delItem(key, idx) { state[key].splice(idx, 1); await saveCloud(); }
+        async function addBind() {
+            const title = document.getElementById('bTitle').value.trim();
+            const text = document.getElementById('bText').value.trim();
+            if (!title || !text) return toast('Заполните оба поля!', true);
+            state.binds.push({ title, text });
+            document.getElementById('bTitle').value = ''; document.getElementById('bText').value = '';
+            await saveCloud();
+        }
+        async function addAdmRule() {
+            const cat = document.getElementById('admCat').value === 'gen' ? 'admGen' : 'admRep';
+            const text = document.getElementById('admTxt').value.trim();
+            if (!text) return toast('Введите текст!', true);
+            state[cat].push(text); document.getElementById('admTxt').value = '';
+            await saveCloud();
+        }
+        async function addProjRule() {
+            const cat = document.getElementById('pCat').value;
+            const code = document.getElementById('pCode').value.trim();
+            const text = document.getElementById('pText').value.trim();
+            const punish = document.getElementById('pPunish').value.trim() || 'По регламенту';
+            if (!code || !text) return toast('Укажите пункт и описание!', true);
+            state[cat].push({ code, text, punish });
+            document.getElementById('pCode').value = ''; document.getElementById('pText').value = ''; document.getElementById('pPunish').value = '';
+            await saveCloud();
+        }
+        async function addEditor() {
+            const em = document.getElementById('newEditorEmail').value.trim().toLowerCase();
+            if (!em || state.editors.includes(em)) return toast('Некорректный или уже добавленный Email!', true);
+            state.editors.push(em); document.getElementById('newEditorEmail').value = '';
+            await saveCloud();
+        }
+
+        function openLogin() { document.getElementById('loginModal').classList.add('show'); }
+        function closeLogin() { document.getElementById('loginModal').classList.remove('show'); }
+        async function doLogin() {
+            if (!auth) return toast('Ошибка инициализации Firebase!', true);
+            try {
+                await auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(), document.getElementById('loginPass').value);
+                closeLogin(); toast('Вы вошли в панель управления!');
+            } catch (e) { toast('Неверный Email или пароль!', true); }
+        }
+        function doLogout() { if (auth) auth.signOut().then(() => toast('Вы вышли из аккаунта')); }
+
+        function globalSearch() {
+            const q = document.getElementById('gSearch').value.toLowerCase().trim();
+            const clearBtn = document.getElementById('clearBtn');
+            if (!q) return resetSearch();
+            clearBtn.style.display = 'inline-block';
+            let res = [];
+            state.admGen.forEach(t => { if (t.toLowerCase().includes(q)) res.push(`<div class="rule"><span><span class="r-code">[Регламент]</span> ${t}</span></div>`); });
+            state.admRep.forEach(t => { if (t.toLowerCase().includes(q)) res.push(`<div class="rule warn"><span><span class="r-code">[Репорт]</span> ${t}</span></div>`); });
+            const names = { opp: 'ОПП', pgo: 'ПГО', pko: 'ПКО', poip: 'ПОиП' };
+            Object.keys(names).forEach(k => {
+                (state[k] || []).forEach(r => {
+                    if ((r.code + r.text + r.punish).toLowerCase().includes(q)) {
+                        res.push(`<div class="rule"><div><span class="r-code">[${names[k]} • ${r.code}]</span> ${r.text}<br><span class="r-punish">${r.punish}</span></div></div>`);
+                    }
+                });
+            });
+            document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+            document.getElementById('searchSec').classList.add('active');
+            document.getElementById('searchOut').innerHTML = res.length ? res.join('') : '<div class="card">Ничего не найдено.</div>';
+        }
+        function resetSearch() {
+            document.getElementById('gSearch').value = ''; document.getElementById('clearBtn').style.display = 'none';
+            document.getElementById('searchSec').classList.remove('active');
+            const activeTab = document.querySelector('.tab.active'); if (activeTab) activeTab.click();
+        }
+
+        let ratio = 3;
+        function setBase(m) { document.getElementById('baseMin').value = m; calcAmnesty(); }
+        function setServed(m) { document.getElementById('servedMin').value = m; calcAmnesty(); }
+        function addServed(m) { const el = document.getElementById('servedMin'); el.value = (parseInt(el.value) || 0) + m; calcAmnesty(); }
+        function setRatio(r, el) { ratio = r; document.querySelectorAll('#ratioBox .pill').forEach(p => p.classList.remove('active')); el.classList.add('active'); calcAmnesty(); }
+        function calcAmnesty() {
+            const base = parseInt(document.getElementById('baseMin').value) || 0;
+            const served = parseInt(document.getElementById('servedMin').value) || 0;
+            const disc = Math.round(base / ratio); const after = base - disc; const fin = Math.max(0, after - served);
+            document.getElementById('finalMin').textContent = fin + ' мин';
+            document.getElementById('formulaTxt').textContent = `${base} - (${base} / ${ratio} = ${disc}) = ${after} мин → минус ${served} отсиженных = ${fin} мин`;
+            document.getElementById('ajailCmd').textContent = fin > 0 ? `/ajail [ID] ${fin} Амнистия` : `/unjail [ID] (Срок отсижен)`;
+        }
+
+        function openTab(id, btn) {
+            document.getElementById('gSearch').value = ''; document.getElementById('clearBtn').style.display = 'none';
+            document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active'); btn.classList.add('active');
+        }
+        function copyTxt(t) { navigator.clipboard.writeText(t); toast('Скопировано!'); }
+        function toast(msg, err = false) {
+            const el = document.getElementById('toast'); el.textContent = msg; el.style.background = err ? '#e91e63' : '#10b981';
+            el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        renderAll(); calcAmnesty();
+    </script>
+</body>
+</html>
+
+
+
